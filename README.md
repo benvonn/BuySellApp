@@ -1,6 +1,8 @@
 # 🛒 Buy-Sell App
 
 A full-stack web application for buying and selling items in a user-friendly marketplace.
+# Accessible link to the Backend
+https://github.com/benvonn/IbuyBackend
 
 ## ⚙️ Technologies Used
 - **Frontend**: React
