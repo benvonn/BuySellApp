@@ -16,6 +16,14 @@
 .sell-form form {
   display: flex;
   flex-direction: column;
+  text-align: left;
+}
+
+.sell-form label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+  color: #333;
 }
 
 .sell-form input,
@@ -46,8 +54,16 @@
   transition: background-color 0.2s ease-in-out;
 }
 
-.sell-form button:hover {
+.sell-form button:hover:not(:disabled) {
   background-color: #0056b3;
+}
+
+.sell-form .reset-btn {
+  background-color: #6c757d;
+}
+
+.sell-form .reset-btn:hover:not(:disabled) {
+  background-color: #565e64;
 }
 
 .sell-form .error {

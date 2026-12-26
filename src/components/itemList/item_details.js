@@ -1,58 +1,105 @@
-import react, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { API_BASE_URL } from "../../config/api";
+import { formatPrice } from "../../utils/formatPrice";
+
 function ItemDetails({ itemId, onBack }) {
-    const [itemDetails, setItemDetails] = useState(null);
-    const [error, setError] = useState(null);
-    const [activePopup, setActivePopup] = useState(false);
+  const [itemDetails, setItemDetails] = useState(null);
+  const [error, setError] = useState(null);
+  const [showSellerPopup, setShowSellerPopup] = useState(false);
 
-    useEffect(() => {
-        const fetchItemDetails = async () => {
-            try {
-                const response = await fetch(`http://localhost:5069/items/${itemId}`);
-                if (!response.ok) {
-                    throw new Error("Network response was not ok");
-                }
-                const data = await response.json();
-                setItemDetails(data);
-            } catch (error) {
-                setError(error.message);
-            }
-        };
-        fetchItemDetails();
-    }, [itemId]);
-    const showSellerInfo = () => setActivePopup('sellerInfo');
+  useEffect(() => {
+    let ignore = false;
+    setItemDetails(null);
+    setError(null);
+    setShowSellerPopup(false);
 
-    if (error) {
-        return <div>Error: {error}</div>;
-    }
+    const fetchItemDetails = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/items/${itemId}`);
+        if (!response.ok) {
+          throw new Error("Failed to load item details.");
+        }
+        const data = await response.json();
+        if (!ignore) {
+          setItemDetails(data);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || "Unable to load item details.");
+        }
+      }
+    };
 
-    if (!itemDetails) {
-        return <div>Loading...</div>;
-    }
+    fetchItemDetails();
+    return () => {
+      ignore = true;
+    };
+  }, [itemId]);
 
+  if (error) {
     return (
-        <div className="item-details">
-            <button className="back-btn" onClick={onBack}>Back</button>
-            <h2>{itemDetails.itemName}</h2>
-            <p>
-            Price:{" "}
-            {itemDetails.price?.trim().toLowerCase() === "negotiable"
-                ? "Negotiable"
-                : `$${itemDetails.price}`}
-            </p>
-            <p>Description: {itemDetails.description}</p>
-            <p>Seller: {itemDetails.sellerUsername}</p>
-
-            <button className="interested-btn" onClick={showSellerInfo}>Interested!</button>
-
-            {activePopup === 'sellerInfo' && (
-            <div className="popup">
-                <h3>Seller Information</h3>
-                <p>Username: {itemDetails.sellerUsername}</p>
-                <p>Preferred Contact: {itemDetails.sellerContact}</p>
-                <button onClick={() => setActivePopup(false)}>Close</button>
-            </div>
-            )}
-        </div>
+      <div className="item-details" data-testid="item-details">
+        <button
+          type="button"
+          className="back-btn"
+          data-testid="back-btn"
+          onClick={onBack}
+        >
+          Back
+        </button>
+        <p className="error-message" role="alert">
+          Error: {error}
+        </p>
+      </div>
     );
+  }
+
+  if (!itemDetails) {
+    return <div data-testid="item-details-loading">Loading...</div>;
+  }
+
+  return (
+    <div className="item-details" data-testid="item-details">
+      <button
+        type="button"
+        className="back-btn"
+        data-testid="back-btn"
+        onClick={onBack}
+      >
+        Back
+      </button>
+      <h2>{itemDetails.itemName}</h2>
+      <p>Price: {formatPrice(itemDetails.price)}</p>
+      <p>Description: {itemDetails.description}</p>
+      <p>Seller: {itemDetails.sellerUsername}</p>
+
+      <button
+        type="button"
+        className="interested-btn"
+        data-testid="interested-btn"
+        onClick={() => setShowSellerPopup(true)}
+      >
+        Interested!
+      </button>
+
+      {showSellerPopup && (
+        <div className="popup" data-testid="seller-popup">
+          <h3>Seller Information</h3>
+          <p>Username: {itemDetails.sellerUsername}</p>
+          <p>
+            Preferred Contact: {itemDetails.sellerContact || "Not provided"}
+          </p>
+          <button
+            type="button"
+            data-testid="close-seller-popup-btn"
+            onClick={() => setShowSellerPopup(false)}
+          >
+            Close
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
+
 export default ItemDetails;

@@ -34,11 +34,18 @@ ul {
   font-weight: 500;
 }
 
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .header-user button {
   background: #e53e3e;
   color: white;
   border: none;
   padding: 6px 12px;
+  margin-top: 0;
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.3s;
@@ -53,10 +60,11 @@ ul {
   flex: 1;
   padding: 2rem;
   max-width: 1000px;
-  margin: auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2rem auto;
   background: #fff;
   border-radius: 10px;
-  margin-top: 2rem;
   box-shadow: 0 4px 10px rgba(0,0,0,0.05);
 }
 
@@ -72,6 +80,23 @@ button {
   transition: background 0.3s;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   background: #2b6cb0;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.error-message {
+  color: #c53030;
+  font-size: 0.9rem;
+  margin-top: 8px;
+}
+
+.success-message {
+  color: #2f855a;
+  font-size: 0.9rem;
+  margin-top: 8px;
 }

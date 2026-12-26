@@ -1,60 +1,66 @@
-# 🛒 Buy-Sell App
+# Buy-Sell App
 
-A full-stack web application for buying and selling items in a user-friendly marketplace.
-# Accessible link to the Backend
-https://github.com/benvonn/IbuyBackend
+A full-stack marketplace web application for buying and selling items.
 
-## ⚙️ Technologies Used
-- **Frontend**: React
-- **Backend**: ASP.NET Core (C#), Entity Framework Core
-- **Database**: SQL Server
+- **Backend repository:** https://github.com/benvonn/IbuyBackend
 
-## 🚀 Features
-- User authentication (login & signup)
-- Post items for sale with name, description, and price
-- View all items listed by all users
-- View detailed information for any item
-- Manage your posted items: mark as sold, delete
-- Responsive dashboard with segmented user views
-- Editable user profile with contact preferences
+## Tech Stack
+- **Frontend:** React
+- **Backend:** ASP.NET Core (C#), Entity Framework Core
+- **Database:** SQL Server
 
-## 📁 Key Components Overview
+## Features
+- Cookie-session user authentication (sign up, log in, log out)
+- Browse active and recently sold listings (sold items expire from the public list after 3 days)
+- View item details and seller contact information
+- Post items for sale with a fixed price or "Negotiable" option
+- Manage your own listings (mark as sold, delete)
+- Edit preferred contact information from your profile
 
-### 🧩 Main Layout
-- `MainContent.js`: Central layout and routing logic.
+## Project Structure
 
-### 🛍️ Item Listing
-- `BuyList.js`: Displays all items posted by users.
-- `item_details.js`: Detailed view of a selected item.
-
-### 📦 Sell Items
-- `Sell.js`: Form to submit new items for sale.
-
-### 👤 User Forms
-- `login_form.js`: Handles user login.
-- `signup_form.js`: Handles user registration.
-
-### 🧾 User Profile
-- `UserItems.js`: View, mark as sold, or delete your own items.
-- `UserMinibox.js`: Button container for user dashboard navigation.
-- `UserProfile.js`: Shows profile details and lets users edit contact preferences.
-
----
-
-## 🧪 How to Run
-
-### 🖥️ Frontend (React)
- ```bash
-cd buy-sellapp
-npm install
-npm start
+```text
+├── public/                 # Static assets and HTML entry point
+├── qa/                     # Workspace for QA & test tooling
+└── src/
+    ├── config/api.js       # Environment-configurable backend URL
+    ├── utils/              # Shared helpers (price formatting)
+    ├── component-styling/  # Component stylesheets
+    └── components/
+        ├── content-container/  # MainContent.js (navigation & section switching)
+        ├── itemList/           # BuyList.js, item_details.js
+        ├── SellForms/          # Sell.js
+        ├── userforms/          # login_form.js, signup_form.js
+        └── UserProfile/        # UserMinibox.js, UserProfile.js, UserItems.js
 ```
-### Backend (ASP.NET)
+
+## Getting Started
+
+### Frontend (React)
+1. Optionally copy `.env.example` to `.env` if your backend runs on a different URL (defaults to `http://localhost:5069`):
+   ```bash
+   cp .env.example .env
+   ```
+2. Install dependencies and start the development server:
+   ```bash
+   npm install
+   npm start
+   ```
+
+### Backend (ASP.NET Core)
+1. Clone the [IbuyBackend](https://github.com/benvonn/IbuyBackend) repository.
+2. Ensure SQL Server LocalDB is accessible.
+3. Apply migrations and run the API:
+   ```bash
+   dotnet ef database update
+   dotnet run
+   ```
+
+## Testing
+
+Run the Jest test runner:
 ```bash
-Open solution in Visual Studio or terminal
-Make sure SQLserver LocalDb is accessible
-In the terminal: 
-dotnet ef database update
-dotnet run
+npm test
+```
 
-
+The `qa/` directory is set up as a dedicated workspace for QA and test automation tools.

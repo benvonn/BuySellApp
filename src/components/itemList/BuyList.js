@@ -1,80 +1,107 @@
 import React, { useEffect, useState } from "react";
 import ItemDetails from "./item_details";
+import { API_BASE_URL } from "../../config/api";
+import { formatPrice } from "../../utils/formatPrice";
 
-function BuyList() { 
-    const [buyList, setBuyList] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [selectedItemId, setSelectedItemId] = useState(null);
+const SOLD_EXPIRATION_DAYS = 3;
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await fetch("http://localhost:5069/items/buylist");
-                if (!response.ok) throw new Error("Network response was not ok");
-                const data = await response.json();
-                setBuyList(data);
-            } catch (error) {
-                console.error("Error fetching buy list:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
-    }, []);
+function isExpired(item) {
+  if (!item.isSold || !item.soldAt) return false;
+  const soldDate = new Date(item.soldAt);
+  if (Number.isNaN(soldDate.getTime())) return false;
+  const diffInDays = (Date.now() - soldDate.getTime()) / (1000 * 60 * 60 * 24);
+  return diffInDays > SOLD_EXPIRATION_DAYS;
+}
 
-    const isExpired = (item) => {
-        if (!item.isSold || !item.soldAt) return false;
-        const soldDate = new Date(item.soldAt);
-        const currentDate = new Date();
-        const diffInDays = (currentDate - soldDate) / (1000 * 60 * 60 * 24);
-        return diffInDays > 3;
+function BuyList() {
+  const [buyList, setBuyList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedItemId, setSelectedItemId] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchData = async () => {
+      try {
+        setError(null);
+        const response = await fetch(`${API_BASE_URL}/items/buylist`);
+        if (!response.ok) {
+          throw new Error("Failed to load items.");
+        }
+        const data = await response.json();
+        if (!ignore) {
+          setBuyList(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || "Unable to load items right now.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
     };
 
-    const handleItemClick = (itemId) => {
-        setSelectedItemId(itemId);
+    fetchData();
+    return () => {
+      ignore = true;
     };
+  }, []);
 
-    const backBtn = () => {
-        setSelectedItemId(null);
-    }
+  const visibleItems = buyList.filter((item) => !isExpired(item));
 
-    return (
-        <div className="buy-list">
-            <h2>Buy List</h2>
+  return (
+    <div className="buy-list" data-testid="buy-list">
+      <h2>Buy List</h2>
 
-            {selectedItemId ? (
-                <ItemDetails itemId={selectedItemId} onBack={backBtn} />
-            ) : (
-                <ul style={{listStyleType: "none"}}>
-                    {buyList
-                        .filter(item => !isExpired(item))
-                        .map((item, index) => (
-                            <li
-                                key={index}
-                                className={`buy-item ${item.isSold ? "sold" : "clickable"}`}
-                                onClick={() => {
-                                    if (!item.isSold) handleItemClick(item.id);
-                                }}
-                            >
-                                <h3>{item.itemName}</h3>
-                                <p>
-                                    {item.isSold ? (
-                                        <span className="sold-label">❌ SOLD</span>
-                                    ) : (
-                                        <>
-                                            Price:{" "}
-                                            {item.price?.toLowerCase() === "negotiable"
-                                                ? "Negotiable"
-                                                : `${item.price} Garbanzo Bucks`}
-                                        </>
-                                    )}
-                                </p>
-                            </li>
-                        ))}
-                </ul>
-            )}
-        </div>
-    );
+      {selectedItemId ? (
+        <ItemDetails
+          itemId={selectedItemId}
+          onBack={() => setSelectedItemId(null)}
+        />
+      ) : loading ? (
+        <p data-testid="buy-list-loading">Loading items...</p>
+      ) : error ? (
+        <p className="error-message" role="alert" data-testid="buy-list-error">
+          {error}
+        </p>
+      ) : visibleItems.length === 0 ? (
+        <p data-testid="buy-list-empty">No items are currently listed.</p>
+      ) : (
+        <ul style={{ listStyleType: "none" }}>
+          {visibleItems.map((item) => (
+            <li
+              key={item.id}
+              data-testid={`buy-item-${item.id}`}
+              className={`buy-item ${item.isSold ? "sold" : "clickable"}`}
+              tabIndex={item.isSold ? undefined : 0}
+              role={item.isSold ? undefined : "button"}
+              onClick={() => {
+                if (!item.isSold) setSelectedItemId(item.id);
+              }}
+              onKeyDown={(e) => {
+                if (!item.isSold && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  setSelectedItemId(item.id);
+                }
+              }}
+            >
+              <h3>{item.itemName}</h3>
+              <p>
+                {item.isSold ? (
+                  <span className="sold-label">❌ SOLD</span>
+                ) : (
+                  <>Price: {formatPrice(item.price)}</>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 export default BuyList;

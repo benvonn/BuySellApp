@@ -37,11 +37,18 @@
 
 .user-profile input[type="text"] {
     width: 100%;
+    box-sizing: border-box;
     padding: 10px;
-    margin-bottom: 12px;
+    margin: 8px 0 12px 0;
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 14px;
+}
+
+.user-profile .contact-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
 }
 
 .user-profile button {
@@ -55,8 +62,16 @@
     transition: background-color 0.2s ease;
 }
 
-.user-profile button:hover {
+.user-profile button:hover:not(:disabled) {
     background-color: #218838;
+}
+
+.user-profile button.cancel-btn {
+    background-color: #6c757d;
+}
+
+.user-profile button.cancel-btn:hover:not(:disabled) {
+    background-color: #565e64;
 }
 
 .user-profile .user-profile-items {

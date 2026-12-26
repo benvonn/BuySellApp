@@ -47,20 +47,18 @@
 .login-form button:hover {
     background-color: #0056b3;
 }
-.close-btn {
+.login-form .close-btn {
   background: transparent;
   border: none;
-  font-size: 20px;
+  font-size: 18px;
   float: right;
+  margin-top: 0;
+  padding: 4px 8px;
   cursor: pointer;
   color: #666;
 }
 
-.close-btn:hover {
+.login-form .close-btn:hover {
+  background: transparent;
   color: #000;
-}
-.error-message {
-  color: red;
-  font-size: 0.9rem;
-  margin-top: 8px;
 }
